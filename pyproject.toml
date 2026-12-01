@@ -1,0 +1,21 @@
+[project]
+name = "advent-of-code-py"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.13"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+
+[tool.uv.build-backend]
+module-name = "adventofcode"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
