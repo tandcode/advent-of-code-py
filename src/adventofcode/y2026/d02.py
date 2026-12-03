@@ -1,5 +1,5 @@
 from collections import Counter
-from typing import Any
+from itertools import pairwise
 
 
 def part1(inp) -> int:
@@ -9,32 +9,20 @@ def part1(inp) -> int:
 def part2(inp) -> int:
     return max_travel_distance(inp)
 
-length = 6
-ind = list('roygbv')
-pos = {c: i for i, c in enumerate(ind)}
+pos = {c: i for i, c in enumerate('roygbv')}
+length = len(pos)
 
 def travel_distance(inp) -> int:
-    input = inp.strip()
+    input = 'r' + inp.strip()
     dist = 0
-    prev = 'r'
-    for cur in input:
-        if cur == prev:
-            loc_dist = length
-        else:
-            loc_dist = distance(cur, prev)
-        prev = cur
-        dist += loc_dist
+    for prev, cur in pairwise(input):
+        dist += distance(cur, prev)
 
     return dist
 
 
-def distance(cur, prev: str | Any) -> int:
-    cur_p = pos[cur]
-    prev_p = pos[prev]
-    loc_dist = abs(cur_p - prev_p)
-    if prev_p > cur_p:
-        loc_dist = length - loc_dist
-    return loc_dist
+def distance(cur: str, prev: str) -> int:
+    return length if cur == prev  else ((pos[cur] - pos[prev]) + length) % length
 
 
 def max_travel_distance(inp) -> int:
@@ -42,28 +30,10 @@ def max_travel_distance(inp) -> int:
     count = Counter(input)
     count['r'] += 1
     dist = 0
-    prev = 'r'
-    visited = set()
-    while True:
-        if prev in visited:
-            break
+    in_order = [ x for x, _ in sorted(count.items(), key=lambda a: length - pos[a[0]] % length)]
+    for prev, cur in pairwise(in_order):
         dist += (count[prev] - 1) * length
-        visited.add(prev)
-        cur = previous(prev)
-        for _ in range(0, len(ind)):
-            if cur in count and cur not in visited:
-                dist += distance(cur, prev)
-                break
-            else:
-                cur = previous(cur)
-        if cur not in count:
-            cur = None
-        prev = cur
-        if cur is None:
-            break
+        dist += distance(cur, prev)
+    dist += (count[in_order[-1]] - 1) * length
 
     return dist
-
-
-def previous(prev: str) -> str:
-    return ind[5 if pos[prev] == 0 else pos[prev] - 1]
