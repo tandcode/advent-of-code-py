@@ -42,6 +42,9 @@ class Grid:
     def cols(self) -> list[list]:
         return [[self.grid[y][x] for y in range(len(self.grid))] for x in range(len(self.grid[0]))]
 
+    def lines(self) -> list[list['Cell']]:
+        return [[Grid.Cell(self, v, x, y) for x, v in enumerate(row)] for y, row in enumerate(self.grid)]
+
     def __setitem__(self, pos, value):
         if isinstance(pos, tuple) and len(pos) == 2:
             x, y = pos

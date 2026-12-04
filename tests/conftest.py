@@ -1,3 +1,6 @@
+import pytest
+
+
 def pytest_addoption(parser):
     parser.addoption("--year", action="append", default=[], help="only this year (repeatable), e.g. --year 2025")
     parser.addoption("--day", action="append", default=[], help="only this day (repeatable), e.g. --day 8 --day 9")
@@ -15,3 +18,24 @@ def pytest_collection_modifyitems(config, items):
         (keep if ok else drop).append(item)
     config.hook.pytest_deselected(items=drop)
     items[:] = keep
+
+
+# Not pytest_terminal_summary: PyCharm runs pytest with --no-summary, which skips that hook.
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_sessionfinish(session):
+    yield
+    terminalreporter = session.config.pluginmanager.get_plugin("terminalreporter")
+    if terminalreporter is None:
+        return
+    reports = [
+        r
+        for outcome in ("passed", "failed")
+        for r in terminalreporter.stats.get(outcome, [])
+        if r.when == "call"
+    ]
+    if not reports:
+        return
+    terminalreporter.section("runtimes")
+    for r in sorted(reports, key=lambda r: r.nodeid):
+        terminalreporter.write_line(f"{r.duration * 1000:10.2f} ms  {r.outcome:6}  {r.nodeid}")
+    terminalreporter.write_line(f"{sum(r.duration for r in reports) * 1000:10.2f} ms  total")
