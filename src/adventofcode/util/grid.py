@@ -55,7 +55,7 @@ class Grid:
 
     @dataclass(eq=True, frozen=True)
     class Cell:
-        grid: object = field(compare=False, repr=False)
+        grid: 'Grid' = field(compare=False, repr=False)
         v: object = field(compare=False)
         x: int
         y: int
@@ -86,10 +86,16 @@ class Grid:
         def right(self) -> Optional['Grid.Cell']:
             return self.next(self.x + 1, self.y)
 
-        def next(self, x, y) -> Optional['Grid.Cell']:
-            if self.grid.contains((x, y)):
-                below_value = self.grid[(x, y)]
-                return Grid.Cell(self.grid, below_value, x, y)
+        def next(self, dx: Optional[int] = None, dy: Optional[int] = None) -> Optional['Grid.Cell']:
+            if dx is None:
+                dx = 0
+            if dy is None:
+                dy = 0
+            xx = self.x + dx
+            yy = self.y + dy
+            if self.grid.contains((xx, yy)):
+                next_v = self.grid[(xx, yy)]
+                return Grid.Cell(self.grid, next_v, xx, yy)
             return None
 
         def neighbors(self, *args):
